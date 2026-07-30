@@ -4,7 +4,10 @@ package config
 
 import (
 	"fmt"
+	"log"
 	"os"
+
+	"github.com/joho/godotenv"
 )
 
 // Config holds every setting the app needs at startup.
@@ -14,13 +17,22 @@ type Config struct {
 }
 
 // Load reads configuration from environment variables, applying sane
-// defaults for local development. In production (or on your future Mac
-// dev setup) these are typically injected by the process manager / shell
-// profile / .env loader rather than hardcoded.
+// defaults for local development. It first attempts to load a .env file
+// from the current working directory via godotenv — this is what makes
+// editing .env actually take effect on the next `go run`, instead of
+// silently doing nothing. In real production deployments (or your future
+// Mac dev setup, if you switch to exporting vars in .zshrc) the process
+// manager / shell profile injects real environment variables directly, so
+// a missing .env file here is NOT an error — godotenv.Load()'s error is
+// deliberately ignored for that reason.
 func Load() Config {
+	if err := godotenv.Load(); err != nil {
+		log.Println("no .env file found, relying on real environment variables")
+	}
+
 	return Config{
 		Port:        getEnv("PORT", "8080"),
-		DatabaseURL: getEnv("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/go_crud_api?sslmode=disable"),
+		DatabaseURL: getEnv("DATABASE_URL", "postgres://postgres:ronit123@localhost:5432/go_crud_api?sslmode=disable"),
 	}
 }
 

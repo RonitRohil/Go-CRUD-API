@@ -35,10 +35,12 @@ psql "postgres://postgres:postgres@localhost:5432/go_crud_api" -f migrations/sch
 # 3. Install dependencies
 go mod tidy
 
-# 4. (Optional) copy env template and adjust
+# 4. Copy the env template and adjust — this IS read automatically now
 cp .env.example .env
-# then export the vars, or use a tool like `direnv` / `godotenv` to load .env automatically —
-# the app itself just reads os.Getenv, it doesn't parse .env files
+# internal/config/config.go calls godotenv.Load() on startup, which reads .env
+# from the current working directory. Just edit the file and re-run `go run ./cmd/api` —
+# no manual `export` needed. If .env is missing, real environment variables are used
+# instead (that's the production path — no code change needed to deploy without a .env file).
 
 # 5. Run
 go run ./cmd/api
